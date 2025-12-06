@@ -29,6 +29,7 @@ export class RegisterComponent {
 
   formData = { username: '', password: '', email: '', pin: '' };
   errorMessage = '';
+  message: string = '';
 
   // 2. Iniettiamo il Router nel costruttore
   constructor(private api: ApiService, private router: Router) {}
@@ -36,30 +37,19 @@ export class RegisterComponent {
   onRegister() {
     this.api.register(this.formData).subscribe({
       next: (user: any) => {
-        console.log("Registrato!", user);
-        // 3. NAVIGAZIONE AUTOMATICA
-        // Portiamo l'utente a /dashboard/ID_UTENTE
-        this.router.navigate(['/dashboard', user.id]); 
-      },
-      error: (err) => {
-        console.error(err);
-        this.errorMessage = "Errore: " + (err.error || "Impossibile registrarsi");
-      }
-    });
-  }
-
-  onRegister() {
-    this.api.register(this.formData).subscribe({
-      next: (user: any) => {
         console.log("Utente registrato:", user);
         
+        // 1. SALVA LA SESSIONE (FONDAMENTALE!)
         localStorage.setItem('userId', user.id);
         localStorage.setItem('username', user.username);
 
+        // 2. FORZA IL REDIRECT ALLA DASHBOARD
+        // Usiamo location.href invece di router.navigate per aggiornare 
+        // anche il menu in alto (mostrare 'Logout' invece di 'Login')
         window.location.href = '/dashboard'; 
       },
       error: (err) => {
-        console.error(err);
+        // ... gestione errore ...
         this.message = "Errore: " + (err.error || "Qualcosa è andato storto");
       }
     });
